@@ -1,4 +1,3 @@
-
-  echo node_modules
-  echo .env
-  echo coverage
+node_modules
+.env
+coverage
