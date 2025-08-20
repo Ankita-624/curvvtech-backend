@@ -1,0 +1,242 @@
+{
+  "info": {
+    "name": "Curvvtech Assignment",
+    "_postman_id": "c0ffee-babe-4242-9abc-curvvtech-collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_exported_using": "Postman/10.x"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Signup",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Signup returns success', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200,201]);",
+                  "  pm.expect(pm.response.json().success).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/auth/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth","signup"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"John Doe\",\"email\":\"john@example.com\",\"password\":\"SecurePass123\",\"role\":\"user\"}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login returns token', function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.success).to.eql(true);",
+                  "  pm.expect(j.token).to.be.a('string');",
+                  "  pm.environment.set('token', j.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth","login"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"john@example.com\",\"password\":\"SecurePass123\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Devices & Analytics",
+      "item": [
+        {
+          "name": "Devices - Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Device created', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200,201]);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.success).to.eql(true);",
+                  "  pm.expect(j.device).to.exist;",
+                  "  pm.environment.set('deviceId', j.device.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/devices",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Living Room Light\",\"type\":\"light\",\"status\":\"active\"}"
+            }
+          }
+        },
+        {
+          "name": "Devices - List (filters)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices?type=light&status=active",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices"],
+              "query": [
+                { "key": "type", "value": "light" },
+                { "key": "status", "value": "active" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Devices - Patch",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices","{{deviceId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"inactive\"}"
+            }
+          }
+        },
+        {
+          "name": "Devices - Delete",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices","{{deviceId}}"]
+            }
+          }
+        },
+        {
+          "name": "Devices - Heartbeat",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/heartbeat",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices","{{deviceId}}","heartbeat"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"active\"}"
+            }
+          }
+        },
+        {
+          "name": "Logs - Create",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/logs",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices","{{deviceId}}","logs"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"event\":\"units_consumed\",\"value\":2.5}"
+            }
+          }
+        },
+        {
+          "name": "Logs - List (last 10)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/logs?limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices","{{deviceId}}","logs"],
+              "query": [{ "key": "limit", "value": "10" }]
+            }
+          }
+        },
+        {
+          "name": "Usage - Range (24h)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/usage?range=24h",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices","{{deviceId}}","usage"],
+              "query": [{ "key": "range", "value": "24h" }]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Collection-level: nothing required here; auth uses {{token}}"
+        ]
+      }
+    }
+  ],
+  "variable": []
+}
